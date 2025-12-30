@@ -1,0 +1,3781 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>宁安小区智慧服务平台</title>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+        font-family: 'Microsoft YaHei', Arial, sans-serif;
+        background-color: #f5f5f5;
+        color: #333;
+        min-height: 100vh;
+        line-height: 1.6;
+        -webkit-text-size-adjust: 100%;
+        -moz-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    
+    /* 头部样式 */
+    .header {
+        background: linear-gradient(to right, #2c6aa0, #1a4a7a);
+        color: white;
+        padding: 15px 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .header h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: normal;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 60%;
+    }
+    
+    .login-btn {
+        padding: 8px 15px;
+        background-color: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+        min-width: 70px;
+        flex-shrink: 0;
+    }
+    
+    .login-btn:hover, .login-btn:active {
+        background-color: rgba(255,255,255,0.3);
+        transform: translateY(-1px);
+    }
+    
+    .search-container {
+        width: 100%;
+    }
+    
+    .search-box {
+        width: 100%;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 25px;
+        font-size: 14px;
+        background-color: rgba(255,255,255,0.9);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .search-box:focus {
+        outline: none;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* 导航栏样式 - 固定不滑动 */
+    .nav {
+        background-color: #fff;
+        border-bottom: 1px solid #ddd;
+        padding: 0 15px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        overflow: hidden; /* 改为hidden而不是visible */
+    }
+    
+    .nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between; /* 改为均匀分布 */
+        white-space: nowrap;
+        -webkit-overflow-scrolling: auto; /* 改为auto */
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding-bottom: 3px;
+    }
+    
+    .nav ul::-webkit-scrollbar {
+        display: none;
+        height: 0;
+        width: 0;
+    }
+    
+    .nav li {
+        padding: 12px 5px; /* 减少左右内边距 */
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        transition: all 0.3s;
+        flex: 1; /* 每个导航项平均分配宽度 */
+        font-size: 14px; /* 减小字体以适应一行 */
+        text-align: center;
+        min-width: 0; /* 允许文本溢出 */
+        overflow: hidden;
+        text-overflow: ellipsis; /* 文本溢出时显示省略号 */
+    }
+    
+    .nav li:hover, .nav li:active {
+        background-color: #f9f9f9;
+    }
+    
+    .nav li.active {
+        border-bottom-color: #2c6aa0;
+        color: #2c6aa0;
+        font-weight: bold;
+    }
+    
+    /* 主要内容区域 */
+    .container {
+        max-width: 1200px;
+        margin: 15px auto;
+        padding: 0 15px;
+        min-height: calc(100vh - 180px);
+    }
+    
+    .main-content {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        padding: 20px;
+        min-height: 500px;
+        overflow-x: hidden;
+    }
+    
+    .page {
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .page.active {
+        display: block;
+    }
+    
+    /* 搜索页面 */
+    .search-page {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        padding: 20px;
+        min-height: 500px;
+        margin-top: 15px;
+        display: none;
+    }
+    
+    .search-page.active {
+        display: block;
+    }
+    
+    .search-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .back-btn {
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        color: #2c6aa0;
+        margin-right: 15px;
+        padding: 5px 10px;
+        flex-shrink: 0;
+    }
+    
+    .search-header h2 {
+        margin: 0;
+        color: #2c6aa0;
+        font-size: 18px;
+        white-space: normal;
+        word-break: break-word;
+    }
+    
+    .search-keyword {
+        color: #d32f2f;
+        font-weight: bold;
+    }
+    
+    /* 管理员后台页面 */
+    .admin-page {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        padding: 20px;
+        min-height: 500px;
+        display: none;
+    }
+    
+    .admin-page.active {
+        display: block;
+    }
+    
+    .admin-panel {
+        background-color: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .monitor-system {
+        background-color: #1a1a2e;
+        color: #0af;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: monospace;
+        margin-bottom: 15px;
+        border: 1px solid #0af;
+        font-size: 14px;
+        overflow-x: auto;
+    }
+    
+    .monitor-line {
+        margin: 5px 0;
+        padding: 3px 0;
+        white-space: nowrap;
+    }
+    
+    .medical-service-btn {
+        background: linear-gradient(to right, #4CAF50, #2E7D32);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 15px;
+        display: block;
+        width: 100%;
+    }
+    
+    .medical-service-btn:hover, .medical-service-btn:active {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+    }
+    
+    .medical-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.8);
+        z-index: 1100;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.5s ease;
+        padding: 20px;
+    }
+    
+    .medical-modal.active {
+        display: flex;
+    }
+    
+    .medical-content {
+        background-color: white;
+        padding: 25px;
+        border-radius: 10px;
+        width: 100%;
+        max-width: 500px;
+        text-align: center;
+        animation: slideIn 0.5s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .medical-step {
+        display: none;
+    }
+    
+    .medical-step.active {
+        display: block;
+    }
+    
+    .medical-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #2c6aa0;
+        border-radius: 8px;
+        margin: 15px 0;
+        text-align: center;
+    }
+    
+    .medical-input:focus {
+        outline: none;
+        border-color: #1a4a7a;
+    }
+    
+    .medical-confirm-btn {
+        background-color: #2c6aa0;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+        width: 100%;
+    }
+    
+    .medical-confirm-btn:hover, .medical-confirm-btn:active {
+        background-color: #1a4a7a;
+    }
+    
+    /* 当前状态栏 */
+    .current-status {
+        background-color: #f8f9fa;
+        border-left: 4px solid #2c6aa0;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 0 5px 5px 0;
+    }
+    
+    .status-line {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .status-item span:first-child {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .status-item span:last-child {
+        font-weight: bold;
+        color: #2c6aa0;
+    }
+    
+    .login-status {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+    
+    .login-status p {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+    
+    .logout-btn {
+        background-color: #ff6b6b;
+        color: white;
+        border: none;
+        padding: 5px 12px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-top: 5px;
+        transition: background-color 0.3s;
+    }
+    
+    .logout-btn:hover, .logout-btn:active {
+        background-color: #ff5252;
+    }
+    
+    /* 密码输入框样式 */
+    .password-input-box {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f0f7ff;
+        border: 1px solid #2c6aa0;
+        border-radius: 5px;
+    }
+    
+    .password-input-box h4 {
+        color: #2c6aa0;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .password-input-field {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #2c6aa0;
+        border-radius: 4px;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    
+    .password-input-field:focus {
+        outline: none;
+        border-color: #1a4a7a;
+    }
+    
+    .password-submit-btn {
+        background-color: #2c6aa0;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        width: 100%;
+    }
+    
+    .password-submit-btn:hover, .password-submit-btn:active {
+        background-color: #1a4a7a;
+    }
+    
+    /* 通知样式 */
+    .notice {
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #fff;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .notice:hover, .notice:active {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-color: #2c6aa0;
+    }
+    
+    .notice h2 {
+        color: #d32f2f;
+        margin-top: 0;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        font-size: 18px;
+    }
+    
+    .notice-meta {
+        color: #666;
+        font-size: 12px;
+        margin: 8px 0;
+    }
+    
+    .notice-content {
+        line-height: 1.6;
+        margin: 12px 0;
+        font-size: 14px;
+    }
+    
+    /* 图片样式 */
+    .notice-img {
+        margin: 15px 0;
+        text-align: center;
+    }
+    
+    .notice-img img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        cursor: zoom-in;
+    }
+    
+    .notice-img img:hover, .notice-img img:active {
+        transform: scale(1.02);
+    }
+    
+    .img-caption {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #666;
+        font-style: italic;
+    }
+    
+    /* 邻里圈样式 */
+    .comments {
+        margin-top: 20px;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+    }
+    
+    .comment {
+        padding: 12px 0;
+        border-bottom: 1px dashed #eee;
+        transition: all 0.3s;
+    }
+    
+    .comment:hover, .comment:active {
+        background-color: #f9f9f9;
+        padding-left: 10px;
+    }
+    
+    .comment:last-child {
+        border-bottom: none;
+    }
+    
+    .comment-user {
+        color: #2c6aa0;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+    
+    .comment-user:hover, .comment-user:active {
+        color: #1a4a7a;
+        text-decoration: underline;
+    }
+    
+    .comment-time {
+        color: #999;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+    
+    .comment-content {
+        margin-top: 5px;
+        line-height: 1.5;
+        font-size: 14px;
+    }
+    
+    /* 活动区域样式 */
+    .activity-section {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 25px;
+    }
+    
+    @media (min-width: 768px) {
+        .activity-section {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    
+    .event-banner {
+        background: linear-gradient(to right, #ff9800, #ff5722);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .event-banner:hover, .event-banner:active {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(255, 87, 34, 0.3);
+    }
+    
+    .event-banner h3 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+    
+    .event-banner .prize {
+        font-size: 20px;
+        font-weight: bold;
+        margin: 10px 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        color: #ffeb3b;
+    }
+    
+    .cat-banner {
+        background: linear-gradient(to right, #4CAF50, #2E7D32);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .cat-banner:hover, .cat-banner:active {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(46, 125, 50, 0.3);
+    }
+    
+    .cat-banner h3 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+    }
+    
+    /* 谜题问答区域 */
+    .puzzle-container {
+        margin: 30px auto;
+        max-width: 100%;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        display: none;
+    }
+    
+    .puzzle-container.active {
+        display: block;
+    }
+    
+    .puzzle-question {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .puzzle-question h4 {
+        color: #2c6aa0;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+    
+    .options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .option {
+        padding: 12px 15px;
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+    }
+    
+    .option:hover, .option:active {
+        background-color: #f0f7ff;
+        border-color: #2c6aa0;
+    }
+    
+    .option.selected {
+        background-color: #e8f4fd;
+        border-color: #2c6aa0;
+        font-weight: bold;
+    }
+    
+    .option.correct {
+        background-color: #e7f7e7;
+        border-color: #4CAF50;
+    }
+    
+    .option.incorrect {
+        background-color: #ffebee;
+        border-color: #f44336;
+    }
+    
+    .puzzle-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+    }
+    
+    .puzzle-btn {
+        background-color: #2c6aa0;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+        flex-shrink: 0;
+    }
+    
+    .puzzle-btn:hover, .puzzle-btn:active {
+        background-color: #1a4a7a;
+        transform: translateY(-2px);
+    }
+    
+    .puzzle-btn:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* 密码输入区域 */
+    .password-input {
+        margin: 30px auto;
+        max-width: 100%;
+        text-align: center;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .password-input h3 {
+        color: #2c6aa0;
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+    
+    .puzzle-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #2c6aa0;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 15px;
+        background-color: white;
+        transition: border-color 0.3s;
+    }
+    
+    .puzzle-input:focus {
+        outline: none;
+        border-color: #1a4a7a;
+    }
+    
+    /* 登录模态框 */
+    .login-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+        padding: 20px;
+    }
+    
+    .login-modal.active {
+        display: flex;
+    }
+    
+    .modal-content {
+        background-color: white;
+        padding: 25px;
+        border-radius: 10px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        animation: slideIn 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    @keyframes slideIn {
+        from { transform: translateY(-20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-content h2 {
+        color: #2c6aa0;
+        margin-top: 0;
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+        color: #555;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 10px 40px 10px 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #2c6aa0;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 35px;
+        cursor: pointer;
+        color: #666;
+        font-size: 18px;
+        user-select: none;
+        padding: 5px;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+        flex: 1;
+    }
+    
+    .btn-primary {
+        background-color: #2c6aa0;
+        color: white;
+    }
+    
+    .btn-primary:hover, .btn-primary:active {
+        background-color: #1a4a7a;
+    }
+    
+    .btn-secondary {
+        background-color: #f0f0f0;
+        color: #333;
+    }
+    
+    .btn-secondary:hover, .btn-secondary:active {
+        background-color: #e0e0e0;
+    }
+    
+    .modal-result {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 4px;
+        display: none;
+        font-size: 13px;
+    }
+    
+    /* 通知条 */
+    .notification {
+        position: fixed;
+        bottom: 15px;
+        right: 15px;
+        left: 15px;
+        padding: 12px 15px;
+        background-color: #4CAF50;
+        color: white;
+        border-radius: 5px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        display: none;
+        z-index: 999;
+        animation: slideIn 0.5s;
+        font-size: 13px;
+        text-align: center;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    @media (min-width: 768px) {
+        .notification {
+            left: auto;
+            right: 20px;
+            max-width: 300px;
+        }
+    }
+    
+    /* 结局界面 */
+    .ending-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.9);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+    }
+    
+    .ending-container.active {
+        display: flex;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .ending-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 15px;
+        max-width: 700px;
+        max-height: 80vh;
+        overflow-y: auto;
+        text-align: center;
+        animation: slideIn 0.5s ease;
+        width: 100%;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .ending-btn {
+        padding: 12px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        min-width: 120px;
+    }
+    
+    .ending-btn.truth {
+        background: linear-gradient(to right, #4361ee, #4cc9f0);
+        color: white;
+    }
+    
+    .ending-btn.dream {
+        background: linear-gradient(to right, #ff6b6b, #ffd93d);
+        color: white;
+    }
+    
+    .ending-btn:hover, .ending-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .back-to-game {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    
+    /* 其他页面样式 */
+    .service-item {
+        margin-bottom: 15px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 5px;
+        border-left: 4px solid #2c6aa0;
+    }
+    
+    .service-item h3 {
+        margin-top: 0;
+        color: #2c6aa0;
+        font-size: 16px;
+    }
+    
+    .repair-form, .payment-info {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    
+    .repair-types {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .repair-type {
+        background-color: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .repair-type:hover, .repair-type:active {
+        border-color: #2c6aa0;
+        background-color: #f0f7ff;
+    }
+    
+    .cat-details {
+        background-color: #fff8e1;
+        border: 1px solid #ffd54f;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    
+    .search-results {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+    
+    .result-item {
+        padding: 12px;
+        margin-bottom: 10px;
+        background-color: white;
+        border-radius: 5px;
+        border-left: 3px solid #2c6aa0;
+    }
+    
+    .result-item h4 {
+        margin: 0 0 5px 0;
+        color: #2c6aa0;
+        font-size: 14px;
+    }
+    
+    .result-item p {
+        margin: 0;
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    /* 图片展示区 */
+    .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        margin: 15px 0;
+    }
+    
+    .photo-item {
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        height: 140px;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .photo-item span {
+        color: #666;
+        font-size: 14px;
+        text-align: center;
+        padding: 10px;
+        word-break: break-word;
+    }
+    
+    .photo-item:hover, .photo-item:active {
+        background-color: #e0e0e0;
+    }
+    
+    /* 图片弹窗 */
+    .image-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.9);
+        z-index: 1100;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .image-modal.active {
+        display: flex;
+    }
+    
+    .image-modal-content {
+        max-width: 100%;
+        max-height: 90vh;
+        position: relative;
+        background-color: #f0f0f0;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        width: 100%;
+    }
+    
+    .close-image-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: none;
+        color: #333;
+        font-size: 30px;
+        cursor: pointer;
+        z-index: 1101;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+    
+    .close-image-btn:hover, .close-image-btn:active {
+        color: #ff6b6b;
+        background-color: rgba(255,255,255,0.2);
+        border-radius: 50%;
+    }
+    
+    /* 狂欢夜幽默提示 */
+    .funny-message {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        text-align: center;
+        color: #856404;
+        display: none;
+    }
+    
+    .funny-message h3 {
+        color: #d35400;
+        margin-bottom: 15px;
+        font-size: 18px;
+    }
+    
+    .emoji {
+        font-size: 24px;
+        margin: 0 5px;
+    }
+    
+    /* 金钱显示 */
+    .money-display {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: #000;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        margin: 15px 0;
+        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); }
+    }
+    
+    .money-amount {
+        font-size: 36px;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        margin: 10px 0;
+        word-break: break-all;
+    }
+    
+    .money-text {
+        font-size: 20px;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+    
+    .electricity-restored {
+        background-color: #e7f7e7;
+        border: 2px solid #4CAF50;
+        border-radius: 10px;
+        padding: 15px;
+        text-align: center;
+        margin: 15px 0;
+        animation: fadeIn 1s ease;
+    }
+    
+    .payment-button {
+        background: linear-gradient(to right, #4CAF50, #2E7D32);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 8px;
+        width: 100%;
+        max-width: 200px;
+    }
+    
+    @media (min-width: 768px) {
+        .payment-button {
+            width: auto;
+        }
+    }
+    
+    .payment-button:hover, .payment-button:active {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+    }
+    
+    .payment-counter {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        font-size: 14px;
+        color: #666;
+    }
+    
+    .payment-response {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        text-align: center;
+        color: #856404;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    
+    /* 江心个人信息 */
+    .jiangxin-info {
+        background-color: #f0f7ff;
+        border: 2px solid #2c6aa0;
+        border-radius: 10px;
+        padding: 15px;
+        margin: 15px 0;
+    }
+    
+    .jiangxin-info h3 {
+        color: #2c6aa0;
+        margin-top: 0;
+        border-bottom: 1px solid #2c6aa0;
+        padding-bottom: 10px;
+        font-size: 18px;
+    }
+    
+    .info-item {
+        margin: 10px 0;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .info-label {
+        font-weight: bold;
+        width: 100px;
+        color: #555;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    
+    .info-value {
+        color: #333;
+        flex: 1;
+        min-width: 0;
+        word-break: break-word;
+    }
+    
+    /* 用户主页样式 */
+    .user-profile {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        padding: 20px;
+        margin-bottom: 15px;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .user-profile h2 {
+        color: #2c6aa0;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+        font-size: 20px;
+    }
+    
+    .user-posts {
+        margin-top: 20px;
+    }
+    
+    .user-post {
+        background-color: #f9f9f9;
+        border-left: 4px solid #2c6aa0;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 0 5px 5px 0;
+    }
+    
+    .user-post .post-time {
+        color: #999;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    
+    .back-to-comments {
+        background-color: #2c6aa0;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 15px;
+        transition: background-color 0.3s;
+        width: 100%;
+    }
+    
+    .back-to-comments:hover, .back-to-comments:active {
+        background-color: #1a4a7a;
+    }
+    
+    .user-cat-info {
+        background-color: #fff8e1;
+        border: 1px solid #ffd54f;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+    }
+    
+    .user-contact {
+        background-color: #f0f7ff;
+        border: 1px solid #2c6aa0;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+    }
+    
+    /* 打码样式 */
+    .censored {
+        color: #999;
+        background-color: #f0f0f0;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+    
+    /* 隐藏第五题样式 - 修改标题颜色为蓝色 */
+    .hidden-question {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #1a1a2e;
+        color: #0af;
+        border-radius: 5px;
+        font-family: monospace;
+        border: 1px solid #0af;
+    }
+    
+    .hidden-question.active {
+        display: block;
+    }
+    
+    .hidden-question h4 {
+        color: #2c6aa0 !important; /* 改为蓝色 */
+        margin-bottom: 15px;
+        font-size: 20px;
+    }
+    
+    .hidden-input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #0af;
+        border-radius: 8px;
+        text-align: center;
+        margin: 15px 0;
+        background-color: #1a1a2e;
+        color: #0af;
+    }
+    
+    .hidden-input:focus {
+        outline: none;
+        border-color: #09f;
+    }
+    
+    .hidden-btn {
+        background-color: #0af;
+        color: #1a1a2e;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+        font-weight: bold;
+        width: 100%;
+    }
+    
+    .hidden-btn:hover, .hidden-btn:active {
+        background-color: #09f;
+    }
+    
+    /* 居民名单样式 */
+    .resident-list {
+        margin-top: 15px;
+        padding: 12px;
+        background-color: #f0f7ff;
+        border: 1px solid #2c6aa0;
+        border-radius: 5px;
+    }
+    
+    .resident-list h4 {
+        color: #2c6aa0;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+    
+    /* 用户名单样式 */
+    .user-list {
+        margin-top: 15px;
+        padding: 12px;
+        background-color: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+    }
+    
+    .user-list h4 {
+        color: #2c6aa0;
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+    
+    .user-list-item {
+        padding: 8px;
+        margin-bottom: 5px;
+        background-color: white;
+        border-radius: 3px;
+        border-left: 3px solid #2c6aa0;
+        font-size: 14px;
+    }
+    
+    /* 居民名单解锁区域 */
+    .resident-list-lock {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f0f7ff;
+        border: 1px solid #2c6aa0;
+        border-radius: 5px;
+    }
+    
+    .lock-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .lock-input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #2c6aa0;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .lock-input:focus {
+        outline: none;
+        border-color: #1a4a7a;
+    }
+    
+    .unlock-btn {
+        background-color: #2c6aa0;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        min-width: 80px;
+        margin-top: 10px;
+        width: 100%;
+    }
+    
+    .unlock-btn:hover, .unlock-btn:active {
+        background-color: #1a4a7a;
+    }
+    
+    .unlock-result {
+        margin-top: 10px;
+        font-size: 13px;
+        min-height: 20px;
+    }
+    
+    .unlocked-content {
+        margin-top: 15px;
+        padding: 12px;
+        background-color: #e7f7e7;
+        border: 1px solid #4CAF50;
+        border-radius: 5px;
+        display: none;
+    }
+    
+    .unlocked-content.active {
+        display: block;
+    }
+    
+    /* 通往假结局按钮 */
+    .to-ending-btn {
+        background: linear-gradient(to right, #ff6b6b, #ffd93d);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 15px auto;
+        display: block;
+        width: 100%;
+        max-width: 200px;
+        text-align: center;
+    }
+    
+    .to-ending-btn:hover, .to-ending-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+    
+    /* 管理员后台入口按钮 */
+    .admin-entry-btn {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: linear-gradient(to right, #2c6aa0, #1a4a7a);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(44, 106, 160, 0.3);
+        z-index: 900;
+        display: none;
+        max-width: calc(100% - 40px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .admin-entry-btn:hover, .admin-entry-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(44, 106, 160, 0.4);
+    }
+    
+    .admin-entry-btn.active {
+        display: block;
+    }
+    
+    /* 黎明计划报告区域 */
+    .dawn-project-report {
+        margin-top: 20px;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border: 2px solid #1a4a7a;
+        border-radius: 10px;
+        display: none;
+        overflow-x: hidden;
+    }
+    
+    .dawn-project-report.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .report-header {
+        color: #1a4a7a;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #1a4a7a;
+    }
+    
+    .report-section {
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .report-section h4 {
+        color: #2c6aa0;
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+    
+    .patient-details {
+        background-color: #e7f7e7;
+        border: 1px solid #4CAF50;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+    
+    .patient-details h5 {
+        color: #2E7D32;
+        margin-bottom: 12px;
+        font-size: 16px;
+    }
+    
+    .patient-info-item {
+        margin: 8px 0;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .patient-info-label {
+        font-weight: bold;
+        width: 100px;
+        color: #555;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    
+    .patient-info-value {
+        color: #333;
+        flex: 1;
+        min-width: 0;
+        word-break: break-word;
+    }
+    
+    /* 加密入口样式 */
+    .encrypted-entry {
+        background-color: #1a1a2e;
+        border: 2px solid #0af;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .encrypted-entry h4 {
+        color: #0af;
+        margin-bottom: 15px;
+        font-size: 18px;
+        font-family: monospace;
+    }
+    
+    .password-prompt {
+        background-color: #16213e;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border: 1px solid #0af;
+    }
+    
+    .password-prompt p {
+        color: #0af;
+        margin: 8px 0;
+        font-family: monospace;
+        font-size: 14px;
+    }
+    
+    .dawn-password-input {
+        width: 100%;
+        max-width: 300px;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #0af;
+        border-radius: 8px;
+        text-align: center;
+        margin: 12px 0;
+        background-color: #1a1a2e;
+        color: #0af;
+        font-family: monospace;
+    }
+    
+    .dawn-password-input:focus {
+        outline: none;
+        border-color: #09f;
+    }
+    
+    .dawn-password-btn {
+        background-color: #0af;
+        color: #1a1a2e;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 10px;
+        font-weight: bold;
+        width: 100%;
+        max-width: 200px;
+    }
+    
+    .dawn-password-btn:hover, .dawn-password-btn:active {
+        background-color: #09f;
+    }
+    
+    .dawn-result {
+        margin-top: 15px;
+        min-height: 50px;
+    }
+    
+    /* 黎明计划进入医疗服务按钮 */
+    .dawn-medical-btn {
+        background: linear-gradient(to right, #4CAF50, #2E7D32);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 20px;
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .dawn-medical-btn:hover, .dawn-medical-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+    }
+    
+    /* 放弃治疗按钮 */
+    .abandon-treatment-btn {
+        background: linear-gradient(to right, #ff6b6b, #ff8e53);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 15px;
+        display: block;
+        width: 100%;
+        text-align: center;
+        font-weight: bold;
+    }
+    
+    .abandon-treatment-btn:hover, .abandon-treatment-btn:active {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+    
+    /* 移动端响应式调整 */
+    @media (max-width: 480px) {
+        .header {
+            padding: 12px 15px;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            max-width: 55%;
+        }
+        
+        .login-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+            min-width: 60px;
+        }
+        
+        .search-box {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+        
+        .nav {
+            padding: 0 10px;
+        }
+        
+        .nav li {
+            padding: 10px 3px;
+            font-size: 12px; /* 移动端更小的字体 */
+        }
+        
+        .container {
+            padding: 0 10px;
+            margin: 10px auto;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .money-amount {
+            font-size: 28px;
+        }
+        
+        .photo-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+        
+        .photo-item {
+            height: 120px;
+        }
+        
+        .repair-types {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    
+    @media (max-width: 320px) {
+        .header h1 {
+            font-size: 16px;
+        }
+        
+        .nav li {
+            padding: 8px 2px;
+            font-size: 11px; /* 小屏幕设备更小的字体 */
+        }
+        
+        .photo-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-top">
+            <h1>宁安小区智慧服务平台</h1>
+            <button class="login-btn" id="login-btn">登录</button>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="search-box" id="global-search" placeholder="搜索小区信息...按Enter键搜索">
+        </div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <div class="nav">
+        <ul>
+            <li class="nav-item active" data-page="home">首页</li>
+            <li class="nav-item" data-page="announcement">物业公告</li>
+            <li class="nav-item" data-page="neighbor">邻里圈</li>
+            <li class="nav-item" data-page="service">社区服务</li>
+            <li class="nav-item" data-page="repair">报修平台</li>
+            <li class="nav-item" data-page="payment">费用缴纳</li>
+        </ul>
+    </div>
+    
+    <!-- 主要内容 -->
+    <div class="container">
+        <!-- 普通页面内容 -->
+        <div class="main-content">
+            <!-- 首页 -->
+            <div id="home-page" class="page active">
+                <h2>欢迎来到宁安小区</h2>
+                
+                <div class="current-status">
+                    <p><strong>当前状态：</strong> 2023年6月1日，小区于17:00开始计划停电，预计22:00恢复供电。</p>
+                    <div class="status-line">
+                        <div class="status-item">
+                            <span>当前时间：</span>
+                            <span id="current-time">23:00</span>
+                        </div>
+                        <div class="status-item">
+                            <span>天气：</span>
+                            <span id="weather">晴 18°C-25°C</span>
+                        </div>
+                        <div class="status-item">
+                            <span>在线邻居：</span>
+                            <span id="online-neighbors">143人</span>
+                        </div>
+                    </div>
+                    
+                    <div class="login-status" id="login-status">
+                        <p>未登录</p>
+                        <p>登录后可查看个人专属信息</p>
+                    </div>
+                    
+                    <!-- 管理员密码显示区域（答对第五题后显示） -->
+                    <div id="admin-password-display" style="display: none; margin-top: 15px; padding: 10px; background-color: #f0f7ff; border-radius: 5px; border: 1px solid #2c6aa0;">
+                        <p><strong>管理员密码：</strong> <span id="admin-password-text" style="font-weight: bold; color: #d32f2f;">jx20230601</span></p>
+                        <p style="font-size: 12px; color: #666;">此密码可用于登录宁安物业账号</p>
+                    </div>
+                </div>
+                
+                <!-- 江心个人信息（仅江心登录后显示） -->
+                <div id="jiangxin-info-container" style="display: none;" class="jiangxin-info">
+                    <h3>江心个人信息</h3>
+                    <div class="info-item">
+                        <span class="info-label">姓名：</span>
+                        <span class="info-value">江心</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">住址：</span>
+                        <span class="info-value">3单元1003室</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">入住时间：</span>
+                        <span class="info-value">2018年5月</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">物业费状态：</span>
+                        <span class="info-value">已缴纳至2023年6月</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">车辆信息：</span>
+                        <span class="info-value">地下车位B区18号</span>
+                    </div>
+                </div>
+                
+                <!-- 小区照片展示区 -->
+                <div class="photo-section">
+                    <h3>小区风貌</h3>
+                    <p>宁安小区环境优美，设施齐全，以下是小区的实景照片：</p>
+                    
+                    <div class="photo-grid">
+                        <div class="photo-item" onclick="openImageModal('小区正门')">
+                            <span>小区正门</span>
+                        </div>
+                        <div class="photo-item" onclick="openImageModal('中心花园')">
+                            <span>中心花园</span>
+                        </div>
+                        <div class="photo-item" onclick="openImageModal('儿童游乐区')">
+                            <span>儿童游乐区</span>
+                        </div>
+                        <div class="photo-item" onclick="openImageModal('健身广场')">
+                            <span>健身广场</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 小区介绍（已简化） -->
+                <div class="community-intro">
+                    <h3>关于宁安小区</h3>
+                    <p>宁安小区建于2010年，是一个现代化的社区。小区总占地面积3.6万平方米，绿化率达38%。</p>
+                    <p>小区地理位置优越，交通便利，周边配套设施完善。小区内部设有社区医疗站、便民超市、健身中心、儿童游乐区、地下停车场等设施。</p>
+                    <p>了解更多小区详细信息，请在顶部搜索框搜索"宁安小区"。</p>
+                </div>
+            </div>
+            
+            <!-- 物业公告 -->
+            <div id="announcement-page" class="page">
+                <h2>物业公告</h2>
+                
+                <div class="notice">
+                    <h2>【紧急通知】6月1日17:00-22:00全区计划停电</h2>
+                    <div class="notice-meta">
+                        发布：宁安物业管理处 | 时间：2023年5月31日 16:30 | 浏览：143
+                    </div>
+                    <div class="notice-content">
+                        <p>尊敬的各位业主/住户：</p>
+                        <p>接供电局通知，因供电设备年度检修维护需要，将于<strong>2023年6月1日（星期四）下午17:00至晚上22:00</strong>对全区进行计划停电。请各位业主提前做好准备，妥善安排用电设备。</p>
+                        <p>停电范围：宁安小区全部楼栋及公共区域</p>
+                        <p>物业服务中心将安排值班人员，如有紧急情况，请拨打24小时服务电话：400-123-1230。</p>
+                        <p>由此给您带来的不便，敬请谅解！</p>
+                        <p>宁安物业管理处</p>
+                        <p>2023年5月31日</p>
+                    </div>
+                    
+                    <div class="notice-img">
+                        <div class="photo-item" style="height: 200px; margin: 0 auto;">
+                            <span>电力检修电箱 - 设备维护中</span>
+                        </div>
+                        <p class="img-caption">电力检修电箱 - 设备维护中</p>
+                    </div>
+                </div>
+                
+                <div class="notice" id="strange-notice">
+                    <h2>【物业提示】关于今晚停电的补充说明</h2>
+                    <div class="notice-meta">
+                        发布：宁安物业管理处 | 时间：2023年6月1日 22:45 | 浏览：143
+                    </div>
+                    <div class="notice-content">
+                        <p>各位业主：</p>
+                        <p>由于供电设备检修出现意外情况，停电时间可能延长。</p>
+                        <p>请大家保持耐心，电力即将恢复。</p>
+                        <p>不要焦虑、不要恐慌、我们将一直陪伴大家。</p>
+                        <p>要是睡不着，可以参加社区线上狂欢夜活动！</p>
+                        <p>睡着的话也没问题，明天再参加活动也可以。</p>
+                        <p>物业服务中心将24小时值班，确保小区安全。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 邻里圈 -->
+            <div id="neighbor-page" class="page">
+                <h2>邻里圈 · 业主讨论区</h2>
+                
+                <div class="comments">
+                    <h3>最新讨论</h3>
+                    
+                    <div class="comment">
+                        <div>
+                            <span class="comment-user" onclick="showUserProfile('夹心饼干')">夹心饼干</span>
+                            <span class="comment-time">今天 23:17</span>
+                        </div>
+                        <div class="comment-content">
+                            我手机只剩15%电了，物业能给个充电宝不？
+                        </div>
+                    </div>
+                    
+                    <div class="comment">
+                        <div>
+                            <span class="comment-user" onclick="showUserProfile('悉悉鲜花店')">悉悉鲜花店</span>
+                            <span class="comment-time">今天 23:05</span>
+                        </div>
+                        <div class="comment-content">
+                            睡觉吧邻居们，明天又是美好的一天。
+                        </div>
+                    </div>
+                    
+                    <div class="comment" id="jiangxin-post">
+                        <div>
+                            <span class="comment-user" onclick="showUserProfile('江心')">江心</span>
+                            <span class="comment-time">昨天 15:23</span>
+                        </div>
+                        <div class="comment-content">
+                            <strong>转卖猫粮</strong><br>
+                            家里的猫不爱吃这款猫粮，全新未开封。品牌：XX猫粮，规格：5kg。原价200元，现150元转。有需要的邻居可以联系我。
+                        </div>
+                    </div>
+                    
+                    <!-- 修改后的讨论 -->
+                    <div class="comment">
+                        <div>
+                            <span class="comment-user" onclick="showUserProfile('不爱吃姜')">不爱吃姜</span>
+                            <span class="comment-time">今天 23:35</span>
+                        </div>
+                        <div class="comment-content">
+                            感觉停电像一场阴谋，有没有人和我一样，只能访问这个平台，其他的网页都加载不出来？手机信号也时有时无。而且总觉得今晚物业怪怪的。大家有没有看到物业发的线上狂欢夜？总觉得哪里不对劲。
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 用户主页区域 -->
+                <div id="user-profile-container" style="display: none;">
+                    <div class="user-profile" id="user-profile-content">
+                        <!-- 用户主页内容将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 社区服务 -->
+            <div id="service-page" class="page">
+                <h2>社区服务</h2>
+                
+                <div class="activity-section">
+                    <div class="event-banner" id="event-banner">
+                        <h3>【社区线上狂欢夜】</h3>
+                        <p>停电无聊？参加我们的解谜活动！</p>
+                        <div class="prize">奖励 100,000,000 元！</div>
+                        <p>破解最终谜题者将获得一亿元巨额奖励！</p>
+                        <p><em>点击此处参与最终挑战 →</em></p>
+                    </div>
+                    
+                    <div class="cat-banner" id="cat-banner">
+                        <h3>【寻猫启事】</h3>
+                        <p>⚠️ 紧急寻找走失猫咪！</p>
+                        <p>一只橘猫在宁安公园附近走失</p>
+                        <p>如有发现请联系物业</p>
+                        <p><em>点击查看详情 →</em></p>
+                    </div>
+                </div>
+                
+                <!-- 谜题问答容器 -->
+                <div class="puzzle-container" id="puzzle-container">
+                    <h3>社区狂欢夜解谜挑战</h3>
+                    <p>回答以下问题，解锁最终密码：</p>
+                    
+                    <div class="puzzle-question" id="question1">
+                        <h4>问题1：宁安小区一共有多少户业主？</h4>
+                        <div class="options">
+                            <div class="option" data-value="143">143户</div>
+                            <div class="option" data-value="1432">1432户</div>
+                            <div class="option" data-value="500">500户</div>
+                            <div class="option" data-value="18">18户</div>
+                        </div>
+                    </div>
+                    
+                    <div class="puzzle-question" id="question2" style="display:none;">
+                        <h4>问题2：物业公告的浏览量是多少次？</h4>
+                        <div class="options">
+                            <div class="option" data-value="143">143次</div>
+                            <div class="option" data-value="1432">1432次</div>
+                            <div class="option" data-value="100">100次</div>
+                            <div class="option" data-value="200">200次</div>
+                        </div>
+                    </div>
+                    
+                    <div class="puzzle-question" id="question3" style="display:none;">
+                        <h4>问题3：业主登记名单暂收录多少位业主账号？</h4>
+                        <div class="options">
+                            <div class="option" data-value="56">56位</div>
+                            <div class="option" data-value="143">143位</div>
+                            <div class="option" data-value="88">88位</div>
+                            <div class="option" data-value="120">120位</div>
+                        </div>
+                    </div>
+                    
+                    <div class="puzzle-question" id="question4" style="display:none;">
+                        <h4>问题4：服务热线400-123-1230是哪里的电话？</h4>
+                        <div class="options">
+                            <div class="option" data-value="宁安小区物业">宁安小区物业</div>
+                            <div class="option" data-value="宁安医院">宁安医院</div>
+                            <div class="option" data-value="宁安博物馆">宁安博物馆</div>
+                            <div class="option" data-value="宁安大厦">宁安大厦</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 隐藏的第五题 -->
+                    <div class="hidden-question" id="question5">
+                        <h4>问题5：！！@#&➖&#@🟰</h4>
+                        <p style="color: #0af; margin-bottom: 15px;">请输入特殊代码解锁管理员权限：</p>
+                        <input type="text" class="hidden-input" id="hidden-answer-input" placeholder="输入特殊代码...">
+                        <button class="hidden-btn" id="hidden-answer-btn">提交</button>
+                        <div id="hidden-result" style="margin-top: 15px; color: #0af;"></div>
+                    </div>
+                    
+                    <div class="puzzle-nav">
+                        <button class="puzzle-btn" id="prev-btn" disabled>上一题</button>
+                        <span id="question-counter">1/4</span>
+                        <button class="puzzle-btn" id="next-btn">下一题</button>
+                    </div>
+                    
+                    <div id="puzzle-result" style="margin-top: 20px; display: none;"></div>
+                </div>
+                
+                <div class="service-item">
+                    <h3>便民服务</h3>
+                    <ul>
+                        <li>快递代收服务：西门快递驿站，营业时间8:00-21:00</li>
+                        <li>便民工具箱：物业服务中心提供常用工具借用</li>
+                        <li>打印复印：物业服务中心提供紧急文件打印</li>
+                        <li>血压测量：社区医疗站免费测量血压血糖</li>
+                    </ul>
+                </div>
+                
+                <div class="cat-details" id="cat-details" style="display:none; margin-top:30px;">
+                    <h3>寻猫启事详情</h3>
+                    <div class="notice">
+                        <p><strong>走失时间：</strong>2023年6月1日下午</p>
+                        <p><strong>走失地点：</strong>宁安公园南门附近</p>
+                        <p><strong>猫咪特征：</strong>橘色短毛猫，脖子上有红色项圈，项圈上有"喵喵"字样</p>
+                        <p><strong>联系方式：</strong>138****5678 或联系物业服务中心</p>
+                        <p><strong>特别说明：</strong>猫咪名叫"橘子"，比较胆小，看到请勿惊吓，及时联系主人或物业。</p>
+                        
+                        <div class="notice-img">
+                            <div class="photo-item" style="height: 200px; margin: 0 auto;">
+                                <span>走失的橘猫"橘子" - 脖子上有红色项圈</span>
+                            </div>
+                            <p class="img-caption">走失的橘猫"橘子" - 脖子上有红色项圈</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 报修平台 -->
+            <div id="repair-page" class="page">
+                <h2>报修平台</h2>
+                
+                <div class="repair-form">
+                    <h3>在线报修</h3>
+                    <p>请选择报修类型：</p>
+                    
+                    <div class="repair-types">
+                        <div class="repair-type" onclick="submitRepair('电路问题')">
+                            <strong>电路问题</strong>
+                            <p>停电、跳闸、插座故障等</p>
+                        </div>
+                        <div class="repair-type" onclick="submitRepair('水管问题')">
+                            <strong>水管问题</strong>
+                            <p>漏水、堵塞、水压不足等</p>
+                        </div>
+                        <div class="repair-type" onclick="submitRepair('门窗问题')">
+                            <strong>门窗问题</strong>
+                            <p>门窗损坏、锁具故障等</p>
+                        </div>
+                        <div class="repair-type" onclick="submitRepair('电梯问题')">
+                            <strong>电梯问题</strong>
+                            <p>电梯故障、异响、困人等</p>
+                        </div>
+                    </div>
+                    
+                    <div id="repair-result" style="margin-top: 15px; display: none;"></div>
+                </div>
+                
+                <div class="service-item">
+                    <h3>报修须知</h3>
+                    <ul>
+                        <li>普通报修24小时内响应</li>
+                        <li>紧急报修2小时内响应</li>
+                        <li>公共区域维修由物业承担</li>
+                        <li>户内维修根据问题类型收费</li>
+                        <li>24小时服务电话：400-123-1230</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 费用缴纳 -->
+            <div id="payment-page" class="page">
+                <h2>费用缴纳</h2>
+                
+                <div class="payment-info">
+                    <h3>缴费项目</h3>
+                    <ul>
+                        <li><strong>物业费：</strong>2.8元/平方米·月</li>
+                        <li><strong>停车费：</strong>地下车位300元/月</li>
+                        <li><strong>水电费：</strong>按市政标准收取</li>
+                        <li><strong>维修基金：</strong>专项用于公共设施维修</li>
+                    </ul>
+                    
+                    <!-- 电力恢复前提示 -->
+                    <div id="payment-notice" style="margin-top: 20px; padding: 15px; background-color: #fff8e1; border-radius: 5px;">
+                        <p><strong>⚠️ 重要通知：</strong></p>
+                        <p>由于小区停电，在线缴费系统暂时无法使用。请于电力恢复后再进行操作。</p>
+                        <p>6月份物业费缴纳截止日期为6月15日。</p>
+                    </div>
+                    
+                    <!-- 电力恢复后显示（获得奖金后显示） -->
+                    <div id="electricity-restored-payment" style="display: none;">
+                        <div class="electricity-restored">
+                            <h3>电力已恢复！</h3>
+                            <p>小区电力已恢复供电</p>
+                            <p>在线缴费系统已恢复正常使用</p>
+                        </div>
+                        
+                        <!-- 账户余额显示 -->
+                        <div id="account-balance" class="money-display" style="margin-top: 20px;">
+                            <h3>您的账户余额</h3>
+                            <div class="money-amount" id="balance-amount">0元</div>
+                            <p>恭喜您获得社区线上狂欢夜大奖！</p>
+                        </div>
+                        
+                        <!-- 缴费按钮区域 -->
+                        <div id="payment-buttons" style="margin-top: 20px; text-align: center;">
+                            <h3>在线缴费</h3>
+                            <p>请选择缴费金额：</p>
+                            <button class="payment-button" onclick="payFee(100)">缴纳100元</button>
+                            <button class="payment-button" onclick="payFee(500)">缴纳500元</button>
+                            <button class="payment-button" onclick="payFee(1000)">缴纳1000元</button>
+                            
+                            <div class="payment-counter" id="payment-counter">
+                                今日已缴费：<span id="payment-count">0</span>次
+                            </div>
+                            
+                            <!-- 假结局提示和入睡按钮 -->
+                            <div id="payment-response" style="display: none;"></div>
+                            
+                            <button class="to-ending-btn" id="to-ending-btn" style="display: none; margin-top: 20px;">入睡</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="service-item">
+                    <h3>缴费方式</h3>
+                    <ul>
+                        <li>线上支付：微信、支付宝、银联</li>
+                        <li>物业中心：现金、刷卡、移动支付</li>
+                        <li>银行代扣：与中国银行、工商银行合作</li>
+                        <li>自助缴费机：3号楼大厅24小时服务</li>
+                    </ul>
+                    
+                    <div class="photo-grid" style="margin-top: 15px;">
+                        <div class="photo-item" onclick="openImageModal('缴费二维码')">
+                            <span>缴费二维码</span>
+                        </div>
+                        <div class="photo-item" onclick="openImageModal('自助缴费机')">
+                            <span>自助缴费机</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 搜索页面 -->
+        <div class="search-page" id="search-page">
+            <div class="search-header">
+                <button class="back-btn" id="back-to-main">←</button>
+                <h2>搜索结果：<span class="search-keyword" id="search-keyword"></span></h2>
+            </div>
+            <div id="search-results-content"></div>
+        </div>
+        
+        <!-- 管理员后台页面 -->
+        <div class="admin-page" id="admin-page">
+            <div class="search-header">
+                <button class="back-btn" id="back-to-main-admin">←</button>
+                <h2>管理员后台</h2>
+            </div>
+            
+            <div class="admin-panel">
+                <h3>治疗监控系统</h3>
+                <div class="monitor-system">
+                    <div class="monitor-line">系统状态：运行中</div>
+                    <div class="monitor-line">治疗计划：<strong>黎明计划</strong></div>
+                    <div class="monitor-line">当前用户：江心</div>
+                    <div class="monitor-line">联系电话：138****5678</div>
+                    <div class="monitor-line">心理防御状态：中度</div>
+                    <div class="monitor-line">虚拟环境：宁安小区模拟</div>
+                    <div class="monitor-line">时间锚点：2023年6月1日 23:00</div>
+                    <div class="monitor-line">治疗目标：帮助患者逐步接受现实</div>
+                </div>
+                
+                <!-- 加密的黎明计划报告入口 -->
+                <div class="encrypted-entry" id="dawn-project-entry">
+                    <h4>🔒 患者江心治疗报告</h4>
+                    <div class="password-prompt">
+                        <p><strong>密码提示：</strong></p>
+                        <p>8=2 2=0 0=1 1=0</p>
+                        <p><strong>问题：</strong>0987218为多少？</p>
+                    </div>
+                    <input type="text" class="dawn-password-input" id="dawn-password-input" placeholder="请输入密码...">
+                    <button class="dawn-password-btn" id="dawn-password-btn">解锁报告</button>
+                    <div class="dawn-result" id="dawn-result"></div>
+                </div>
+                
+                <!-- 黎明计划报告内容 -->
+                <div class="dawn-project-report" id="dawn-project-report">
+                    <div class="report-header">
+                        <h3>黎明计划治疗报告 - 患者：江心</h3>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h4>项目基本信息</h4>
+                        <p><strong>项目代号：</strong><strong>黎明计划</strong></p>
+                        <p><strong>项目类型：</strong>心理创伤治疗</p>
+                        <p><strong>治疗对象：</strong>2023年6月1日宁安小区事故幸存者</p>
+                        <p><strong>治疗开始时间：</strong>2023年6月15日</p>
+                        <p><strong>当前治疗阶段：</strong>第四阶段（真相探索期）</p>
+                        <p><strong>治疗目标：</strong>帮助患者逐步接受现实，恢复正常心理状态</p>
+                    </div>
+                    
+                    <div class="report-section">
+                        <h4>治疗阶段设计</h4>
+                        <p><strong>第一阶段（2023.6.15-2023.8.15）：</strong>安全环境建立期</p>
+                        <p>• 创建宁安小区虚拟环境</p>
+                        <p>• 构建日常生活的熟悉感</p>
+                        <p>• 稳定患者情绪状态</p>
+                        
+                        <p><strong>第二阶段（2023.8.16-2023.11.15）：</strong>社会功能恢复期</p>
+                        <p>• 引入虚拟邻居互动</p>
+                        <p>• 重建日常生活能力</p>
+                        <p>• 增强社会连接感</p>
+                        
+                        <p><strong>第三阶段（2023.11.16-2024.3.15）：</strong>记忆碎片期</p>
+                        <p>• 引入"停电"等隐喻事件</p>
+                        <p>• 埋藏治疗线索（143、400-123-1230等）</p>
+                        <p>• 观察患者对异常的反应</p>
+                        
+                        <p><strong>第四阶段（2024.3.16-至今）：</strong>真相探索期</p>
+                        <p>• 引入"社区狂欢夜"等挑战</p>
+                        <p>• 设置谜题引导患者思考</p>
+                        <p>• 准备真相揭露</p>
+                    </div>
+                    
+                    <div class="patient-details">
+                        <h5>患者：江心（治疗编号：NA143-88）</h5>
+                        <div class="patient-info-item">
+                            <span class="patient-info-label">真实状态：</span>
+                            <span class="patient-info-value">2024年6月1日在宁安医院治疗中心</span>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="patient-info-label">现实职业：</span>
+                            <span class="patient-info-value">花店店主，经营"悉悉鲜花店"</span>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="patient-info-label">现实生活状况：</span>
+                            <span class="patient-info-value">拥有一只橘猫叫"橘子"，于2023年6月1日走失，后被附近居民找回</span>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="patient-info-label">治疗进度：</span>
+                            <span class="patient-info-value">143名宁安小区事故幸存者中，江心是第88个进入第四阶段治疗的患者</span>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="patient-info-label">治疗预期：</span>
+                            <span class="patient-info-value">预计2024年6月完成治疗，重返真实生活</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 接受治疗入口 -->
+                    <button class="dawn-medical-btn" id="dawn-medical-btn">接受治疗</button>
+                    
+                    <!-- 放弃治疗入口 -->
+                    <div style="margin-top: 30px; text-align: center;">
+                        <button class="abandon-treatment-btn" id="abandon-treatment-btn">放弃治疗</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 管理员后台入口按钮 -->
+    <button class="admin-entry-btn" id="admin-entry-btn">管理员后台入口</button>
+    
+    <!-- 医疗服务模态框 -->
+    <div class="medical-modal" id="medical-modal">
+        <div class="medical-content">
+            <div class="medical-step active" id="step1">
+                <h3>医疗服务确认</h3>
+                <p>您即将连接到真实世界的医疗服务系统。</p>
+                <p>这代表您准备好面对现实，接受进一步治疗。</p>
+                <p>是否确认连接？</p>
+                <button class="medical-confirm-btn" id="confirm-step1">确认连接</button>
+            </div>
+            
+            <div class="medical-step" id="step2">
+                <h3>身份验证</h3>
+                <p>请输入您的真实姓名：</p>
+                <input type="text" class="medical-input" id="real-name" placeholder="请输入您的姓名">
+                <button class="medical-confirm-btn" id="confirm-step2">确认身份</button>
+            </div>
+            
+            <div class="medical-step" id="step3">
+                <h3>最终确认</h3>
+                <p>请完整输入以下确认语句：</p>
+                <p><strong>"我确认接受治疗"</strong></p>
+                <input type="text" class="medical-input" id="final-confirmation" placeholder="请输入确认语句">
+                <button class="medical-confirm-btn" id="confirm-step3">最终确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片弹窗 -->
+    <div class="image-modal" id="image-modal">
+        <div class="image-modal-content">
+            <div style="padding: 50px; text-align: center;">
+                <h3 id="modal-image-title"></h3>
+            </div>
+            <button class="close-image-btn" id="close-image-btn">×</button>
+        </div>
+    </div>
+    
+    <!-- 登录模态框 -->
+    <div class="login-modal" id="login-modal">
+        <div class="modal-content">
+            <h2>用户登录</h2>
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" class="form-control" placeholder="请输入用户名" value="江心">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" class="form-control" placeholder="请输入密码" value="931003">
+                <span class="password-toggle" id="password-toggle">👁️</span>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="login-cancel">取消</button>
+                <button class="btn btn-primary" id="login-submit">登录</button>
+            </div>
+            <div class="modal-result" id="login-result"></div>
+            <div style="margin-top: 15px; font-size: 12px; color: #666;">
+                <p>业主登记名单在宁安小区基本信息下存放。</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 真结局1界面 -->
+    <div class="ending-container" id="true-ending1-container">
+        <div class="ending-content">
+            <h2>真结局1 · 黎明破晓</h2>
+            <p id="true-ending1-text"></p>
+        </div>
+    </div>
+    
+    <!-- 真结局2界面 -->
+    <div class="ending-container" id="true-ending2-container">
+        <div class="ending-content">
+            <h2>真结局2 · 永夜沉眠</h2>
+            <p id="true-ending2-text"></p>
+            
+            <button class="back-to-game" id="back-to-game-true2">返回游戏</button>
+        </div>
+    </div>
+    
+    <!-- 假结局界面 -->
+    <div class="ending-container" id="fake-ending-container">
+        <div class="ending-content">
+            <h2>假结局 · 永远的狂欢夜</h2>
+            <p id="fake-ending-text"></p>
+            
+            <button class="ending-btn dream" id="restart-btn">重新开始</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <span id="notification-text"></span>
+    </div>
+
+<script>
+// 游戏状态
+const gameState = {
+    isLoggedIn: false,
+    currentUser: null,
+    discoveredClues: [],
+    cluesFound: 0,
+    totalClues: 6, // 修改为6个搜索关键词
+    puzzleAnswers: {},
+    currentQuestion: 1,
+    totalQuestions: 4,
+    puzzleCompleted: false,
+    userType: null,
+    medicalStep: 1,
+    moneyWon: false,
+    electricityRestored: false,
+    accountBalance: 0,
+    paymentCount: 0,
+    question4Answered: null,
+    passwordInputVisible: false,
+    fakeEndingTriggered: false,
+    hiddenQuestionTriggered: false,
+    hiddenAnswerCorrect: false,
+    adminPassword: null,
+    residentListUnlocked: false,
+    dawnProjectUnlocked: false,
+    adminPasswordUnlocked: false
+};
+
+// 用户信息
+const userCredentials = {
+    '江心': {
+        password: '931003',
+        name: '江心',
+        unit: '3单元1003',
+        hasCatPost: true,
+        type: 'resident'
+    },
+    '宁安物业': {
+        password: 'jx20230601',
+        name: '宁安物业管理员',
+        unit: '物业服务中心',
+        hasCatPost: false,
+        type: 'property'
+    }
+};
+
+// 用户信息
+const userProfiles = {
+    '夹心饼干': {
+        name: '夹心饼干',
+        joinTime: '2020年3月',
+        description: '零食爱好者，喜欢尝试各种新奇零食',
+        posts: [
+            {
+                title: '新入手的零食拼单',
+                content: '刚入手了一批进口零食，有日本饼干、韩国海苔、泰国芒果干。数量有点多，有没有邻居想一起拼单的？可以分摊运费，价格比超市便宜很多！',
+                time: '今天 20:15'
+            },
+            {
+                title: '推荐好吃的薯片',
+                content: '最近发现一款超级好吃的薯片，咸蛋黄味的，酥脆不油腻。有想尝试的邻居可以找我拿几片尝尝！',
+                time: '昨天 14:30'
+            }
+        ]
+    },
+    '悉悉鲜花店': {
+        name: '悉悉鲜花店',
+        joinTime: '2019年8月',
+        description: '专业花艺师，经营鲜花店5年',
+        posts: [
+            {
+                title: '新到鲜花，欢迎订购！',
+                content: '今天新到货了一批鲜花：玫瑰、百合、康乃馨、向日葵、满天星等。新鲜度高，价格实惠。支持送货上门，满88元免配送费！',
+                time: '今天 18:45'
+            },
+            {
+                title: '店铺位置提醒',
+                content: '悉悉鲜花店位于宁安小区商业区2号铺（小区西门入口处），营业时间：8:00-20:00。联系电话：138****5678。',
+                time: '今天 10:20'
+            }
+        ],
+        catInfo: '我养了一只橘猫，名叫"橘子"，脖子上有红色项圈。今天下午在宁安公园附近走失了，如有看到请及时联系我！',
+        contact: '实体店地址：宁安小区商业区2号铺 | 联系电话：138****5678 | 营业时间：8:00-20:00'
+    },
+    '江心': {
+        name: '江心',
+        unit: '3单元1003',
+        joinTime: '2018年5月',
+        description: '喜欢养猫',
+        posts: [
+            {
+                title: '转卖猫粮',
+                content: '家里的猫不爱吃这款猫粮，全新未开封。品牌：XX猫粮，规格：5kg。原价200元，现150元转。有需要的邻居可以联系我。',
+                time: '昨天 15:23'
+            }
+        ]
+    },
+    '不爱吃姜': {
+        name: '不爱吃姜',
+        joinTime: '2022年6月',
+        description: '自由职业者，经常熬夜',
+        posts: []
+    }
+};
+
+// 谜题正确答案
+const puzzleAnswers = {
+    question1: '143',
+    question2: '143',
+    question3: '56',
+    question4: '宁安小区物业'
+};
+
+// 搜索关键词与结果映射 - 已修改为6个独立关键词
+const searchResults = {
+    '宁安小区': {
+        title: '宁安小区基本信息',
+        content: '宁安小区建于2010年，是一个拥有18栋高层住宅的现代化社区。小区总占地面积3.6万平方米，绿化率达38%。目前共有业主143户，常住人口约500人。<br><br>小区地理位置优越，交通便利，周边配套设施完善。小区内部设有社区医疗站、便民超市、健身中心、儿童游乐区、地下停车场等设施。此外，小区还配备了24小时安保系统、智能门禁系统和全方位监控摄像头，确保业主生活安全。<br><br>宁安小区物业管理团队由20名专业管理人员组成，提供全天候物业服务。小区曾荣获"市级文明小区"、"绿化模范小区"等荣誉称号，是市内知名的宜居社区之一。<br><br>小区定期举办各类社区活动，如邻里节、中秋晚会、春节联欢等，增进邻里感情，营造和谐社区氛围。近年来，小区还引入了智慧社区系统，实现了物业缴费、报修、投诉等服务的在线办理，大大提高了业主生活的便利性。'
+    },
+    '宁安公园': {
+        title: '宁安公园信息',
+        content: '宁安公园位于宁安小区正对面，占地面积约2万平方米。公园内有健身步道、儿童游乐区、篮球场、羽毛球场、中心广场等设施。开放时间：6:00-22:00。'
+    },
+    '黎明计划': {
+        title: '黎明计划治疗项目',
+        content: '黎明计划是由宁安市心理创伤研究中心发起的国家级治疗项目，专为应对"6·1宁安小区事故"143名幸存者的复杂心理创伤而设立。该项目基于前沿的虚拟环境疗法与渐进式认知暴露技术，为每位患者构建了高度个性化的数字疗愈空间——宁安小区智慧服务平台并非普通的社区网站，而是一座精密的心理康复实验室。<br><br>在这里，时间被锚定在2023年6月1日23:00。那个永远停电的夜晚、每一条物业通知都是治疗团队精心编排的认知线索,而患者的心理防御机制会在网站中形成迷惑性信息，阻碍患者本人通往真相。<br><br>黎明计划的核心矛盾在于：它既是一个保护性的谎言，又是一把温柔的解剖刀。系统允许患者选择停留在"狂欢夜大奖"的虚假美梦中，但也埋藏着通往真相的密码——只有当患者自己产生"这里不对劲"的怀疑，主动点击那些异常之处，治疗才算真正开始。'
+    },
+    '宁安物业': {
+        title: '宁安物业管理处',
+        content: '宁安物业管理处成立于2010年，负责宁安小区的日常管理工作。管理处位于小区1号楼底层，设有前台接待、维修中心、财务室、安保监控中心等部门。<br><br>物业团队共有20名工作人员，包括：<br>• 管理员5名<br>• 维修工5名<br>• 保洁人员5名<br>• 安保人员5名<br><br>服务项目：<br>• 日常保洁与环境维护<br>• 公共设施维修<br>• 安保巡逻与监控<br>• 收费管理与代收代缴<br>• 社区活动组织<br><br>服务时间：<br>• 前台接待：8:00-20:00<br>• 24小时紧急电话：400-123-1230'
+    },
+    '宁安医院': {
+        title: '宁安医院信息',
+        content: '宁安医院是本市的综合性医院，设有创伤治疗中心，专门处理重大事故后的心理创伤。联系电话：400-123-1230。'
+    },
+    // 统一处理两种电话格式
+    '400-123-1230': {
+        title: '服务热线信息',
+        content: '宁安医院创伤治疗中心联系电话：400-123-1230。地址：市东区安宁路123号。'
+    },
+    '4001231230': {
+        title: '服务热线信息',
+        content: '宁安医院创伤治疗中心联系电话：400-123-1230。地址：市东区安宁路123号。'
+    }
+};
+
+// DOM元素
+const loginBtn = document.getElementById('login-btn');
+const loginModal = document.getElementById('login-modal');
+const loginCancel = document.getElementById('login-cancel');
+const loginSubmit = document.getElementById('login-submit');
+const loginResult = document.getElementById('login-result');
+const notification = document.getElementById('notification');
+const notificationText = document.getElementById('notification-text');
+const loginStatus = document.getElementById('login-status');
+const trueEnding1Container = document.getElementById('true-ending1-container');
+const trueEnding1Text = document.getElementById('true-ending1-text');
+const trueEnding2Container = document.getElementById('true-ending2-container');
+const trueEnding2Text = document.getElementById('true-ending2-text');
+const catDetails = document.getElementById('cat-details');
+const catBanner = document.getElementById('cat-banner');
+const eventBanner = document.getElementById('event-banner');
+const jiangxinPost = document.getElementById('jiangxin-post');
+const puzzleContainer = document.getElementById('puzzle-container');
+const backToGameTrue2Btn = document.getElementById('back-to-game-true2');
+const funnyMessage = document.getElementById('funny-message');
+const paymentNotice = document.getElementById('payment-notice');
+const jiangxinInfoContainer = document.getElementById('jiangxin-info-container');
+const fakeEndingContainer = document.getElementById('fake-ending-container');
+const fakeEndingText = document.getElementById('fake-ending-text');
+const restartBtn = document.getElementById('restart-btn');
+const passwordToggle = document.getElementById('password-toggle');
+const toEndingBtn = document.getElementById('to-ending-btn');
+const adminEntryBtn = document.getElementById('admin-entry-btn');
+const abandonTreatmentBtn = document.getElementById('abandon-treatment-btn');
+const adminPasswordDisplay = document.getElementById('admin-password-display');
+const dawnMedicalBtn = document.getElementById('dawn-medical-btn');
+
+// 费用缴纳相关元素
+const electricityRestoredPayment = document.getElementById('electricity-restored-payment');
+const accountBalance = document.getElementById('account-balance');
+const balanceAmount = document.getElementById('balance-amount');
+const paymentButtons = document.getElementById('payment-buttons');
+const paymentCount = document.getElementById('payment-count');
+const paymentResponse = document.getElementById('payment-response');
+
+// 搜索相关元素
+const searchPage = document.getElementById('search-page');
+const backToMainBtn = document.getElementById('back-to-main');
+const searchKeyword = document.getElementById('search-keyword');
+const searchResultsContent = document.getElementById('search-results-content');
+
+// 管理员后台元素
+const adminPage = document.getElementById('admin-page');
+const backToMainAdminBtn = document.getElementById('back-to-main-admin');
+
+// 黎明计划报告元素
+const dawnProjectEntry = document.getElementById('dawn-project-entry');
+const dawnPasswordInput = document.getElementById('dawn-password-input');
+const dawnPasswordBtn = document.getElementById('dawn-password-btn');
+const dawnResult = document.getElementById('dawn-result');
+const dawnProjectReport = document.getElementById('dawn-project-report');
+
+// 医疗服务元素
+const medicalModal = document.getElementById('medical-modal');
+const confirmStep1 = document.getElementById('confirm-step1');
+const confirmStep2 = document.getElementById('confirm-step2');
+const confirmStep3 = document.getElementById('confirm-step3');
+const realNameInput = document.getElementById('real-name');
+const finalConfirmationInput = document.getElementById('final-confirmation');
+
+// 图片弹窗元素
+const imageModal = document.getElementById('image-modal');
+const modalImageTitle = document.getElementById('modal-image-title');
+const closeImageBtn = document.getElementById('close-image-btn');
+
+// 谜题相关元素
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const questionCounter = document.getElementById('question-counter');
+const puzzleResult = document.getElementById('puzzle-result');
+
+// 隐藏第五题元素
+const question5 = document.getElementById('question5');
+const hiddenAnswerInput = document.getElementById('hidden-answer-input');
+const hiddenAnswerBtn = document.getElementById('hidden-answer-btn');
+const hiddenResult = document.getElementById('hidden-result');
+
+// 用户主页元素
+const userProfileContainer = document.getElementById('user-profile-container');
+const userProfileContent = document.getElementById('user-profile-content');
+
+// 初始化函数
+function initGame() {
+    // 设置导航点击事件
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => {
+        item.addEventListener('click', function() {
+            if (searchPage.classList.contains('active')) {
+                hideSearchPage();
+            }
+            const pageId = this.getAttribute('data-page');
+            switchPage(pageId);
+        });
+    });
+    
+    // 登录按钮事件
+    loginBtn.addEventListener('click', function() {
+        loginModal.classList.add('active');
+        document.getElementById('username').focus();
+    });
+    
+    // 密码显示/隐藏切换
+    passwordToggle.addEventListener('click', function() {
+        const passwordInput = document.getElementById('password');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            this.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            this.textContent = '👁️';
+        }
+    });
+    
+    // 登录取消事件
+    loginCancel.addEventListener('click', function() {
+        loginModal.classList.remove('active');
+    });
+    
+    // 登录提交事件
+    loginSubmit.addEventListener('click', handleLogin);
+    
+    // 用户名和密码输入框的Enter键支持
+    document.getElementById('username').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            document.getElementById('password').focus();
+        }
+    });
+    
+    document.getElementById('password').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleLogin();
+        }
+    });
+    
+    // 搜索框事件
+    document.getElementById('global-search').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const keyword = this.value.trim();
+            if (keyword) {
+                showSearchPage(keyword);
+            }
+        }
+    });
+    
+    // 返回主页面按钮
+    backToMainBtn.addEventListener('click', function() {
+        hideSearchPage();
+    });
+    
+    backToMainAdminBtn.addEventListener('click', function() {
+        hideAdminPage();
+        switchPage('home');
+    });
+    
+    // 管理员后台入口按钮
+    adminEntryBtn.addEventListener('click', function() {
+        showAdminPage();
+    });
+    
+    // 黎明计划报告解密
+    dawnPasswordBtn.addEventListener('click', handleDawnPassword);
+    dawnPasswordInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            handleDawnPassword();
+        }
+    });
+    
+    // 接受治疗按钮
+    dawnMedicalBtn.addEventListener('click', function() {
+        medicalModal.classList.add('active');
+    });
+    
+    // 放弃治疗按钮
+    abandonTreatmentBtn.addEventListener('click', function() {
+        showTrueEnding2();
+    });
+    
+    // 狂欢夜活动事件
+    eventBanner.addEventListener('click', function() {
+        if (!gameState.isLoggedIn) {
+            showNotification('请先登录业主账号才能参加社区线上狂欢夜活动');
+            loginModal.classList.add('active');
+            return;
+        }
+        
+        if (gameState.currentUser !== '宁安物业') {
+            puzzleContainer.classList.add('active');
+            puzzleContainer.scrollIntoView({ behavior: 'smooth' });
+            setupPuzzleEvents();
+        } else {
+            showNotification('物业管理员不能参加社区狂欢夜活动');
+        }
+    });
+    
+    // 寻猫启事事件
+    catBanner.addEventListener('click', function() {
+        catDetails.style.display = 'block';
+        catDetails.scrollIntoView({ behavior: 'smooth' });
+    });
+    
+    // 通往假结局按钮
+    toEndingBtn.addEventListener('click', function() {
+        showFakeEnding();
+    });
+    
+    // 返回游戏按钮（真结局2）
+    backToGameTrue2Btn.addEventListener('click', function() {
+        trueEnding2Container.classList.remove('active');
+        switchPage('home');
+    });
+    
+    // 重新开始按钮
+    restartBtn.addEventListener('click', function() {
+        resetGameToHome();
+    });
+    
+    // 隐藏第五题答案提交
+    hiddenAnswerBtn.addEventListener('click', function() {
+        const answer = hiddenAnswerInput.value.trim();
+        if (answer === '32109') {
+            hiddenResult.innerHTML = '<div style="color: #4CAF50; background-color: rgba(76, 175, 80, 0.2); padding: 10px; border-radius: 5px; border: 1px solid #4CAF50;">正确！管理员密码已解锁：jx20230601</div>';
+            gameState.hiddenAnswerCorrect = true;
+            gameState.adminPassword = 'jx20230601';
+            gameState.adminPasswordUnlocked = true;
+            
+            userCredentials['宁安物业'].password = 'jx20230601';
+            
+            adminPasswordDisplay.style.display = 'block';
+            showNotification('管理员密码已解锁：jx20230601');
+        } else {
+            hiddenResult.innerHTML = '<div style="color: #f44336; background-color: rgba(244, 67, 54, 0.2); padding: 10px; border-radius: 5px; border: 1px solid #f44336;">答案错误，请重新输入</div>';
+        }
+    });
+    
+    hiddenAnswerInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            hiddenAnswerBtn.click();
+        }
+    });
+    
+    // 医疗服务步骤确认
+    confirmStep1.addEventListener('click', function() {
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+    });
+    
+    confirmStep2.addEventListener('click', function() {
+        const name = realNameInput.value.trim();
+        if (name === '江心') {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+        } else {
+            showNotification('请输入正确的姓名：江心');
+        }
+    });
+    
+    confirmStep3.addEventListener('click', function() {
+        const confirmation = finalConfirmationInput.value.trim();
+        if (confirmation === '我确认接受治疗') {
+            showTrueEnding1();
+        } else {
+            showNotification('请输入完整的确认语句：我确认接受治疗');
+        }
+    });
+    
+    // 图片弹窗关闭
+    closeImageBtn.addEventListener('click', function() {
+        imageModal.classList.remove('active');
+    });
+    
+    // 点击模态框外部关闭
+    loginModal.addEventListener('click', function(e) {
+        if (e.target === loginModal) {
+            loginModal.classList.remove('active');
+        }
+    });
+    
+    imageModal.addEventListener('click', function(e) {
+        if (e.target === imageModal) {
+            imageModal.classList.remove('active');
+        }
+    });
+    
+    medicalModal.addEventListener('click', function(e) {
+        if (e.target === medicalModal) {
+            medicalModal.classList.remove('active');
+            resetMedicalSteps();
+        }
+    });
+    
+    fakeEndingContainer.addEventListener('click', function(e) {
+        if (e.target === fakeEndingContainer) {
+            fakeEndingContainer.classList.remove('active');
+        }
+    });
+    
+    trueEnding1Container.addEventListener('click', function(e) {
+        if (e.target === trueEnding1Container) {
+            trueEnding1Container.classList.remove('active');
+        }
+    });
+    
+    trueEnding2Container.addEventListener('click', function(e) {
+        if (e.target === trueEnding2Container) {
+            trueEnding2Container.classList.remove('active');
+        }
+    });
+    
+    // 初始化江心帖子状态
+    jiangxinPost.style.display = 'block';
+    
+    // 设置谜题事件
+    setupPuzzleEvents();
+    
+    // 初始化页面状态
+    updatePaymentDisplay();
+}
+
+// 重置游戏到首页
+function resetGameToHome() {
+    // 隐藏所有特殊页面
+    hideSearchPage();
+    hideAdminPage();
+    fakeEndingContainer.classList.remove('active');
+    trueEnding1Container.classList.remove('active');
+    trueEnding2Container.classList.remove('active');
+    medicalModal.classList.remove('active');
+    
+    // 重置游戏状态
+    gameState.isLoggedIn = false;
+    gameState.currentUser = null;
+    gameState.discoveredClues = [];
+    gameState.cluesFound = 0;
+    gameState.puzzleAnswers = {};
+    gameState.currentQuestion = 1;
+    gameState.puzzleCompleted = false;
+    gameState.userType = null;
+    gameState.medicalStep = 1;
+    gameState.moneyWon = false;
+    gameState.electricityRestored = false;
+    gameState.accountBalance = 0;
+    gameState.paymentCount = 0;
+    gameState.question4Answered = null;
+    gameState.passwordInputVisible = false;
+    gameState.fakeEndingTriggered = false;
+    gameState.hiddenQuestionTriggered = false;
+    gameState.hiddenAnswerCorrect = false;
+    gameState.adminPassword = null;
+    gameState.residentListUnlocked = false;
+    gameState.dawnProjectUnlocked = false;
+    
+    if (gameState.adminPasswordUnlocked) {
+        adminPasswordDisplay.style.display = 'block';
+    } else {
+        adminPasswordDisplay.style.display = 'none';
+    }
+    
+    resetPuzzleDisplay();
+    
+    electricityRestoredPayment.style.display = 'none';
+    paymentNotice.style.display = 'block';
+    toEndingBtn.style.display = 'none';
+    
+    switchPage('home');
+    showNotification('欢迎回到宁安小区，点击导航栏可以浏览不同页面。');
+}
+
+// 重置谜题显示
+function resetPuzzleDisplay() {
+    for (let i = 1; i <= 4; i++) {
+        const question = document.getElementById(`question${i}`);
+        question.style.display = i === 1 ? 'block' : 'none';
+        
+        const options = question.querySelectorAll('.option');
+        options.forEach(option => {
+            option.classList.remove('selected');
+        });
+    }
+    
+    question5.classList.remove('active');
+    hiddenAnswerInput.value = '';
+    hiddenResult.innerHTML = '';
+    
+    puzzleContainer.classList.remove('active');
+    puzzleResult.style.display = 'none';
+    puzzleResult.innerHTML = '';
+    
+    gameState.currentQuestion = 1;
+    questionCounter.textContent = '1/4';
+    prevBtn.disabled = true;
+    nextBtn.textContent = '下一题';
+    
+    setupPuzzleEvents();
+}
+
+// 处理黎明计划密码
+function handleDawnPassword() {
+    const password = dawnPasswordInput.value.trim();
+    
+    if (password === '1120002') {
+        dawnResult.innerHTML = '<div style="color: #4CAF50; background-color: rgba(76, 175, 80, 0.2); padding: 10px; border-radius: 5px; border: 1px solid #4CAF50; text-align: center;">✅ 密码正确！患者江心治疗报告已解锁</div>';
+        dawnProjectReport.classList.add('active');
+        gameState.dawnProjectUnlocked = true;
+        setTimeout(() => {
+            dawnProjectReport.scrollIntoView({ behavior: 'smooth' });
+        }, 500);
+    } else {
+        dawnResult.innerHTML = '<div style="color: #f44336; background-color: rgba(244, 67, 54, 0.2); padding: 10px; border-radius: 5px; border: 1px solid #f44336; text-align: center;">❌ 密码错误，请重新输入</div>';
+    }
+}
+
+// 重置医疗步骤
+function resetMedicalSteps() {
+    document.getElementById('step1').classList.add('active');
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step3').classList.remove('active');
+    realNameInput.value = '';
+    finalConfirmationInput.value = '';
+    gameState.medicalStep = 1;
+}
+
+// 显示搜索页面
+function showSearchPage(keyword) {
+    document.querySelector('.main-content').style.display = 'none';
+    searchPage.classList.add('active');
+    searchKeyword.textContent = `"${keyword}"`;
+    displaySearchResults(keyword);
+    document.getElementById('global-search').value = '';
+}
+
+// 隐藏搜索页面
+function hideSearchPage() {
+    searchPage.classList.remove('active');
+    document.querySelector('.main-content').style.display = 'block';
+}
+
+// 显示管理员后台
+function showAdminPage() {
+    document.querySelector('.main-content').style.display = 'none';
+    adminPage.classList.add('active');
+}
+
+// 隐藏管理员后台
+function hideAdminPage() {
+    adminPage.classList.remove('active');
+    document.querySelector('.main-content').style.display = 'block';
+}
+
+// 显示搜索结果
+function displaySearchResults(keyword) {
+    let resultsHTML = '';
+    let found = false;
+    
+    // 标准化搜索关键词，移除破折号以便匹配两种格式
+    const normalizedKeyword = keyword.replace(/-/g, '').toLowerCase();
+    
+    // 检查所有搜索关键词
+    for (const [key, result] of Object.entries(searchResults)) {
+        const normalizedKey = key.replace(/-/g, '').toLowerCase();
+        
+        // 检查关键词是否匹配
+        if (normalizedKeyword === normalizedKey || 
+            normalizedKeyword.includes(normalizedKey) ||
+            normalizedKey.includes(normalizedKeyword)) {
+            
+            // 避免重复显示电话搜索结果
+            if ((key === '400-123-1230' || key === '4001231230') && 
+                (normalizedKeyword === '400-123-1230'.replace(/-/g, '').toLowerCase() || 
+                 normalizedKeyword === '4001231230')) {
+                
+                // 只显示一次电话搜索结果
+                if (!found) {
+                    found = true;
+                    resultsHTML += `
+                        <div class="result-item">
+                            <h4>${result.title}</h4>
+                            <p>${result.content}</p>
+                        </div>
+                    `;
+                    
+                    if (!gameState.discoveredClues.includes('电话')) {
+                        gameState.discoveredClues.push('电话');
+                        gameState.cluesFound++;
+                        showNotification(`发现了新线索：${result.title} (${gameState.cluesFound}/${gameState.totalClues})`);
+                    }
+                }
+            } else {
+                found = true;
+                let content = result.content;
+                
+                // 宁安小区搜索结果中添加业主名单解锁区域
+                if (key === '宁安小区') {
+                    content += `<div class="resident-list-lock" id="resident-list-lock">
+                        <h4>🔒 业主登记名单（需要密码解锁）</h4>
+                        <p>业主登记名单（暂收录56位）：请输入密码解锁查看完整名单</p>
+                        <p><strong>密码提示：</strong>姓名 楼号 单元号 门牌号</p>
+                        <div class="lock-input-group">
+                            <input type="text" class="lock-input" id="resident-password-input" placeholder="请输入密码...">
+                            <button class="unlock-btn" id="unlock-resident-btn">解锁</button>
+                        </div>
+                        <div class="unlock-result" id="unlock-resident-result"></div>
+                        <div class="unlocked-content" id="unlocked-resident-content">
+                            <h4>✅ 业主登记名单（已解锁）</h4>
+                            <p><strong>业主登记名单（暂收录56位）：</strong></p>
+                            <p>• 江心（业主） - 9号楼3单元1003室</p>
+                            <p>• **** -*********</p>
+                            <p>• **** - *********</p>
+                            <p>• **** - *********</p>
+                            <p>• 宁安物业（管理员） - *********</p>
+                        </div>
+                    </div>`;
+                }
+                
+                resultsHTML += `
+                    <div class="result-item">
+                        <h4>${result.title}</h4>
+                        <p>${content}</p>
+                    </div>
+                `;
+                
+                if (!gameState.discoveredClues.includes(key)) {
+                    gameState.discoveredClues.push(key);
+                    gameState.cluesFound++;
+                    showNotification(`发现了新线索：${result.title} (${gameState.cluesFound}/${gameState.totalClues})`);
+                }
+            }
+        }
+    }
+    
+    if (!found) {
+        resultsHTML = '<p>未找到相关结果。</p>';
+    }
+    
+    searchResultsContent.innerHTML = resultsHTML;
+    
+    // 为业主名单解锁功能添加事件监听器
+    const unlockResidentBtn = document.getElementById('unlock-resident-btn');
+    const residentPasswordInput = document.getElementById('resident-password-input');
+    const unlockResidentResult = document.getElementById('unlock-resident-result');
+    const unlockedResidentContent = document.getElementById('unlocked-resident-content');
+    
+    if (unlockResidentBtn) {
+        unlockResidentBtn.addEventListener('click', function() {
+            const password = residentPasswordInput.value.trim();
+            // 接受两种密码格式
+            if (password === '江心931003' || password === 'jiangxin931003') {
+                unlockResidentResult.innerHTML = '<div style="color: #4CAF50;">✅ 密码正确，业主名单已解锁！</div>';
+                unlockedResidentContent.classList.add('active');
+                gameState.residentListUnlocked = true;
+                showNotification('业主名单已解锁！');
+            } else {
+                unlockResidentResult.innerHTML = '<div style="color: #f44336;">❌ 密码错误，请重新输入。提示：姓名 楼号 单元号 门牌号</div>';
+            }
+        });
+        
+        if (residentPasswordInput) {
+            residentPasswordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    unlockResidentBtn.click();
+                }
+            });
+        }
+    }
+}
+
+// 设置谜题事件
+function setupPuzzleEvents() {
+    // 清除之前的事件监听器
+    document.querySelectorAll('.option').forEach(option => {
+        option.replaceWith(option.cloneNode(true));
+    });
+    
+    // 重新绑定事件
+    document.querySelectorAll('.option').forEach(option => {
+        option.addEventListener('click', function() {
+            const questionId = this.closest('.puzzle-question').id;
+            const questionNum = parseInt(questionId.replace('question', ''));
+            const value = this.getAttribute('data-value');
+            
+            this.parentElement.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            this.classList.add('selected');
+            gameState.puzzleAnswers[questionId] = value;
+            
+            if (questionNum === 4) {
+                gameState.question4Answered = value;
+            }
+        });
+    });
+    
+    // 修复导航按钮事件
+    prevBtn.addEventListener('click', function() {
+        if (gameState.currentQuestion > 1) {
+            gameState.currentQuestion--;
+            updatePuzzleDisplay();
+        }
+    });
+    
+    nextBtn.addEventListener('click', function() {
+        if (gameState.currentQuestion < gameState.totalQuestions) {
+            const currentQuestionId = `question${gameState.currentQuestion}`;
+            if (gameState.puzzleAnswers[currentQuestionId]) {
+                gameState.currentQuestion++;
+                updatePuzzleDisplay();
+            }
+        } else {
+            // 检查最后一题是否已回答
+            const lastQuestionId = `question${gameState.totalQuestions}`;
+            if (gameState.puzzleAnswers[lastQuestionId]) {
+                checkPuzzleAnswers();
+            }
+        }
+    });
+}
+
+// 更新谜题显示
+function updatePuzzleDisplay() {
+    for (let i = 1; i <= gameState.totalQuestions; i++) {
+        document.getElementById(`question${i}`).style.display = 'none';
+    }
+    
+    document.getElementById(`question${gameState.currentQuestion}`).style.display = 'block';
+    questionCounter.textContent = `${gameState.currentQuestion}/${gameState.totalQuestions}`;
+    prevBtn.disabled = gameState.currentQuestion === 1;
+    nextBtn.textContent = gameState.currentQuestion === gameState.totalQuestions ? '完成' : '下一题';
+    
+    const currentQuestionId = `question${gameState.currentQuestion}`;
+    if (gameState.puzzleAnswers[currentQuestionId]) {
+        const selectedValue = gameState.puzzleAnswers[currentQuestionId];
+        const options = document.querySelectorAll(`#${currentQuestionId} .option`);
+        options.forEach(option => {
+            option.classList.remove('selected');
+            if (option.getAttribute('data-value') === selectedValue) {
+                option.classList.add('selected');
+            }
+        });
+    }
+}
+
+// 检查谜题答案
+function checkPuzzleAnswers() {
+    let correctCount = 0;
+    let allCorrect = true;
+    
+    for (let i = 1; i <= gameState.totalQuestions; i++) {
+        const questionId = `question${i}`;
+        const userAnswer = gameState.puzzleAnswers[questionId];
+        const correctAnswer = puzzleAnswers[questionId];
+        
+        if (userAnswer === correctAnswer) {
+            correctCount++;
+        } else {
+            allCorrect = false;
+        }
+    }
+    
+    puzzleResult.style.display = 'block';
+    
+    if (allCorrect) {
+        puzzleResult.innerHTML = `<div style="color: #4CAF50; background-color: #f1f8e9; padding: 15px; border-radius: 5px;">
+            <p><strong>恭喜！所有答案正确！</strong></p>
+            <p>你答对了${correctCount}道题。您的奖金可在费用缴纳平台查看！目前电力已恢复！！！</p>
+        </div>`;
+        
+        if (gameState.question4Answered === '宁安小区物业') {
+            winMoney();
+            toEndingBtn.style.display = 'block';
+            showNotification('谜题挑战完成！您已获得奖金，请在费用缴纳页面查看余额。');
+        } else if (gameState.question4Answered === '宁安医院') {
+            // 如果选择了宁安医院，显示隐藏问题
+            gameState.hiddenQuestionTriggered = true;
+            question5.classList.add('active');
+            setTimeout(() => {
+                question5.scrollIntoView({ behavior: 'smooth' });
+                showNotification('隐藏问题已解锁！');
+            }, 500);
+        }
+        
+        gameState.puzzleCompleted = true;
+        
+        if (gameState.question4Answered !== '宁安医院') {
+            setTimeout(() => {
+                funnyMessage.style.display = 'block';
+                funnyMessage.scrollIntoView({ behavior: 'smooth' });
+            }, 1000);
+        }
+    } else {
+        if (gameState.question4Answered === '宁安医院') {
+            puzzleResult.innerHTML = `<div style="color: #4CAF50; background-color: #f1f8e9; padding: 15px; border-radius: 5px;">
+                <p><strong>恭喜你解锁隐藏问题！</strong></p>
+                <p>你答对了${correctCount}道题，隐藏问题已解锁！</p>
+            </div>`;
+            gameState.hiddenQuestionTriggered = true;
+            question5.classList.add('active');
+        } else {
+            puzzleResult.innerHTML = `<div style="color: #f44336; background-color: #ffebee; padding: 15px; border-radius: 5px;">
+                <p><strong>答对了${correctCount}道题，还需要继续努力！</strong></p>
+                <p>请检查答案后重新提交。</p>
+            </div>`;
+            
+            gameState.currentQuestion = 1;
+            updatePuzzleDisplay();
+        }
+    }
+}
+
+// 切换页面
+function switchPage(pageId) {
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    document.getElementById(`${pageId}-page`).classList.add('active');
+    
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('data-page') === pageId) {
+            item.classList.add('active');
+        }
+    });
+    
+    catDetails.style.display = 'none';
+    
+    if (pageId === 'neighbor') {
+        if (gameState.isLoggedIn && gameState.currentUser === '江心') {
+            jiangxinPost.style.display = 'block';
+        }
+        document.querySelector('.comments').style.display = 'block';
+        userProfileContainer.style.display = 'none';
+    }
+    
+    if (pageId === 'payment') {
+        updatePaymentDisplay();
+    }
+}
+
+// 显示用户主页
+function showUserProfile(username) {
+    const profile = userProfiles[username];
+    if (!profile) return;
+    
+    document.querySelector('.comments').style.display = 'none';
+    userProfileContainer.style.display = 'block';
+    
+    let postsHTML = '';
+    if (profile.posts && profile.posts.length > 0) {
+        postsHTML = '<div class="user-posts"><h4>发布的帖子：</h4>';
+        profile.posts.forEach(post => {
+            postsHTML += `
+                <div class="user-post">
+                    <h5>${post.title}</h5>
+                    <p>${post.content}</p>
+                    <div class="post-time">${post.time}</div>
+                </div>
+            `;
+        });
+        postsHTML += '</div>';
+    } else {
+        postsHTML = '<div class="user-posts"><p>该用户还没有发布过帖子。</p></div>';
+    }
+    
+    let catInfoHTML = '';
+    if (profile.catInfo) {
+        catInfoHTML = `<div class="user-cat-info"><strong>宠物信息：</strong><p>${profile.catInfo}</p></div>`;
+    }
+    
+    let contactHTML = '';
+    if (profile.contact) {
+        contactHTML = `<div class="user-contact"><strong>联系方式：</strong><p>${profile.contact}</p></div>`;
+    }
+    
+    let infoHTML = '';
+    if (profile.unit) {
+        infoHTML += `<div class="info-item">
+            <span class="info-label">住址：</span>
+            <span class="info-value">${profile.unit}</span>
+        </div>`;
+    }
+    
+    userProfileContent.innerHTML = `
+        <h2>${profile.name}的个人主页</h2>
+        ${infoHTML}
+        <div class="info-item">
+            <span class="info-label">入住时间：</span>
+            <span class="info-value">${profile.joinTime}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">个人简介：</span>
+            <span class="info-value">${profile.description}</span>
+        </div>
+        ${catInfoHTML}
+        ${contactHTML}
+        ${postsHTML}
+        <button class="back-to-comments" onclick="backToComments()">返回讨论区</button>
+    `;
+    
+    userProfileContainer.scrollIntoView({ behavior: 'smooth' });
+}
+
+// 返回讨论区
+function backToComments() {
+    userProfileContainer.style.display = 'none';
+    document.querySelector('.comments').style.display = 'block';
+}
+
+// 显示通知
+function showNotification(text) {
+    notificationText.textContent = text;
+    notification.style.display = 'block';
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 3000);
+}
+
+// 更新登录状态显示
+function updateLoginStatus() {
+    if (gameState.isLoggedIn && gameState.currentUser) {
+        const user = userCredentials[gameState.currentUser];
+        loginStatus.innerHTML = `
+            <p><strong>已登录：${user.name}（${user.unit}）</strong></p>
+            <p>上次登录：刚刚</p>
+            <button class="logout-btn" id="logout-btn">退出登录</button>
+        `;
+        
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', logout);
+        }
+        
+        if (gameState.currentUser === '江心') {
+            jiangxinInfoContainer.style.display = 'block';
+            jiangxinPost.style.display = 'block';
+        } else {
+            jiangxinInfoContainer.style.display = 'none';
+        }
+        
+        if (gameState.currentUser === '宁安物业') {
+            adminEntryBtn.classList.add('active');
+        } else {
+            adminEntryBtn.classList.remove('active');
+        }
+        
+        if (gameState.adminPasswordUnlocked) {
+            adminPasswordDisplay.style.display = 'block';
+        }
+    } else {
+        loginStatus.innerHTML = `
+            <p>未登录</p>
+            <p>登录后可查看个人专属信息</p>
+        `;
+        jiangxinInfoContainer.style.display = 'none';
+        jiangxinPost.style.display = 'block';
+        adminEntryBtn.classList.remove('active');
+    }
+}
+
+// 显示假结局
+function showFakeEnding() {
+    fakeEndingText.textContent = `系统提示：祝您好梦！
+
+一阵强烈的困意如潮水般涌来，无法抵抗。
+眼前的数字开始模糊——“账户余额”、“缴费成功”、“100,000,000元”……
+
+你倒在了床上，或者说，你的意识沉入了更深的底层。你猛地惊醒。
+。。。
+你揉了揉眼睛，头有点昏沉。
+哦对了，今天小区停电。
+    做了一个很长的梦？
+    但仔细一想，又什么都记不清了。只剩下一种奇怪的、淡淡的疲惫感。
+算了。
+你刷新了一下页面，想看看物业有没有新的通知。
+
+
+    页面加载出来。
+    第一条公告是：
+紧急通知 6月1日17:00-22:00全区计划停电
+
+    你读过这条通知吗？
+    —— 好像读过，又好像没有。
+    —— 算了，不重要。`;
+    fakeEndingContainer.classList.add('active');
+    gameState.fakeEndingTriggered = true;
+}
+
+// 显示真结局1（接受治疗）
+function showTrueEnding1() {
+    medicalModal.classList.remove('active');
+    
+    trueEnding1Text.innerHTML = `
+        <div style="text-align: left; line-height: 1.8; margin: 20px 0;">
+            <p>医疗监护仪的滴滴声将你从深海中拉回现实。</p>
+            <p>你缓缓睁开眼睛，白色的天花板，柔和的灯光，消毒水的味道。</p>
+            <p>"患者苏醒！生命体征稳定！" 医护人员的声音充满了欣慰。</p>
+            <p>你终于从2023年6月1日的创伤循环中挣脱出来。</p>
+            <p>143名宁安小区事故幸存者中，你是第88个成功苏醒的人。</p>
+            <p>伤痛不会消失，但时间终于可以继续流动。</p>
+            <p style="font-size: 24px; color: #4cc9f0; margin-top: 40px; font-weight: bold; text-align: center;">欢迎回到真实世界。</p>
+        </div>
+    `;
+    trueEnding1Container.classList.add('active');
+}
+
+// 显示真结局2（放弃治疗）
+function showTrueEnding2() {
+    trueEnding2Text.innerHTML = `
+        <div style="text-align: left; line-height: 1.8; margin: 20px 0;">
+            <p>留在梦境</p>
+            <p>检测到患者自主选择回归防御状态。</p>
+            <p>记忆锚点加固：宁安小区，2023年6月1日23:00。</p>
+            <p>治疗循环协议：永久维持。</p>
+            <p>认知锁定完成。</p>
+            <br>
+            <p>你刷新了一下页面。</p>
+            <p>时间依旧固执地显示：23:00</p>
+            <br>
+            <p>走到窗边，你看到对面楼里还有几户亮着手机微光。</p>
+            <p>「夹心饼干」大概还在纠结零食拼单，「吉星高照」老爷子应该已经睡了。</p>
+            <p>而你的猫……你仿佛看到橘色的影子从沙发下一闪而过。</p>
+            <br>
+            <p style="text-align: center; font-style: italic; color: #666;">
+                「有些夜晚太长，<br>
+                长到你会忘记黎明本该到来。<br>
+                既然如此，<br>
+                不如就把这个夜晚，<br>
+                过成永远。」
+            </p>
+            <br>
+            <p style="text-align: center;">
+                【紧急通知】6月1日17:00-22:00全区计划停电
+            </p>
+            <br>
+            <p>你看着这条看了无数遍的通知，轻轻笑了笑。</p>
+            <p>然后点击右上角的「×」，关掉了窗口。</p>
+            <br>
+            <p style="text-align: center; font-size: 20px; color: #2c6aa0;">
+                晚安，江心。<br>
+                愿你的梦境，永远安宁。
+            </p>
+        </div>
+    `;
+    trueEnding2Container.classList.add('active');
+}
+
+// 登录功能
+function handleLogin() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    loginResult.style.display = 'block';
+    
+    if (userCredentials[username] && userCredentials[username].password === password) {
+        loginResult.innerHTML = '<div style="color: #4CAF50; background-color: #f1f8e9; padding: 10px; border-radius: 4px;">登录成功！</div>';
+        gameState.isLoggedIn = true;
+        gameState.currentUser = username;
+        
+        if (username === '宁安物业') {
+            gameState.userType = 'property';
+        } else {
+            gameState.userType = 'resident';
+        }
+        
+        setTimeout(() => {
+            loginModal.classList.remove('active');
+            updateLoginStatus();
+            showNotification(`欢迎回来，${userCredentials[username].name}！`);
+            switchPage('home');
+        }, 1000);
+    } else {
+        loginResult.innerHTML = '<div style="color: #f44336; background-color: #ffebee; padding: 10px; border-radius: 4px;">登录失败！请检查用户名和密码。</div>';
+    }
+}
+
+// 退出登录
+function logout() {
+    gameState.isLoggedIn = false;
+    gameState.currentUser = null;
+    gameState.userType = null;
+    gameState.passwordInputVisible = false;
+    updateLoginStatus();
+    showNotification('已退出登录');
+    hideAdminPage();
+}
+
+// 赢取奖金
+function winMoney() {
+    gameState.moneyWon = true;
+    gameState.accountBalance = 100000000;
+    gameState.electricityRestored = true;
+    
+    updatePaymentDisplay();
+    
+    showNotification('恭喜您获得100,000,000元奖金！电力已恢复，请在费用缴纳页面查看您的账户余额。');
+}
+
+// 更新费用缴纳页面显示
+function updatePaymentDisplay() {
+    if (gameState.electricityRestored) {
+        paymentNotice.style.display = 'none';
+        electricityRestoredPayment.style.display = 'block';
+        
+        if (gameState.moneyWon) {
+            accountBalance.style.display = 'block';
+            balanceAmount.textContent = formatMoney(gameState.accountBalance) + '元';
+            paymentButtons.style.display = 'block';
+        }
+    } else {
+        electricityRestoredPayment.style.display = 'none';
+        paymentNotice.style.display = 'block';
+    }
+    
+    paymentCount.textContent = gameState.paymentCount;
+    
+    if (!gameState.moneyWon) {
+        toEndingBtn.style.display = 'none';
+    }
+}
+
+// 缴费功能
+function payFee(amount) {
+    if (gameState.accountBalance >= amount) {
+        gameState.accountBalance -= amount;
+        gameState.paymentCount++;
+        
+        balanceAmount.textContent = formatMoney(gameState.accountBalance) + '元';
+        paymentCount.textContent = gameState.paymentCount;
+        
+        paymentResponse.style.display = 'block';
+        
+        // 根据缴费次数显示不同的提示
+        if (gameState.paymentCount === 2) {
+            paymentResponse.innerHTML = `缴费成功！<br>缴纳金额：${amount}元<br>当前余额：${formatMoney(gameState.accountBalance)}元<br><strong>谢谢！这是真的么！</strong>`;
+        } else if (gameState.paymentCount >= 3 && gameState.paymentCount <= 49) {
+            paymentResponse.innerHTML = `缴费成功！<br>缴纳金额：${amount}元<br>当前余额：${formatMoney(gameState.accountBalance)}元<br><strong>谢谢！这是真的么！！其实...我们的服务热线，你有搜索过嘛？没搜索过也没关系啦，明天睡醒了再说吧！</strong>`;
+            if (gameState.paymentCount === 3) {
+                toEndingBtn.style.display = 'block';
+            }
+        } else if (gameState.paymentCount >= 50) {
+            paymentResponse.innerHTML = `缴费成功！<br>缴纳金额：${amount}元<br>当前余额：${formatMoney(gameState.accountBalance)}元<br><strong>缴费太多啦太多啦！！真的有这么无聊且执着的人吗？！咔嚓合张影！（后面真的没有内容了！！！）</strong>`;
+        } else {
+            paymentResponse.innerHTML = `缴费成功！<br>缴纳金额：${amount}元<br>当前余额：${formatMoney(gameState.accountBalance)}元<br><strong>谢谢</strong>`;
+        }
+    } else {
+        paymentResponse.style.display = 'block';
+        paymentResponse.innerHTML = `缴费失败！<br>余额不足，无法缴纳${amount}元<br>当前余额：${formatMoney(gameState.accountBalance)}元`;
+    }
+}
+
+// 格式化金钱显示
+function formatMoney(amount) {
+    return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+// 报修功能
+function submitRepair(type) {
+    const resultDiv = document.getElementById('repair-result');
+    let repairNumber = '';
+    
+    if (type === '电路问题') {
+        repairNumber = 'NA3!3!3!';
+    } else if (type === '水管问题') {
+        repairNumber = 'NA0@0@0@';
+    } else if (type === '门窗问题') {
+        repairNumber = 'NA7#7#7#';
+    } else if (type === '电梯问题') {
+        repairNumber = 'NA9&9&9&';
+    } else {
+        repairNumber = 'NA' + Date.now().toString().slice(-6);
+    }
+    
+    resultDiv.innerHTML = `
+        <div style="color: #4CAF50; background-color: #f1f8e9; padding: 15px; border-radius: 5px;">
+            <p><strong>报修提交成功！</strong></p>
+            <p>报修类型：${type}</p>
+            <p>单号：${repairNumber}</p>
+            <p>由于停电，维修响应时间可能延长，请保持电话畅通。</p>
+        </div>
+    `;
+    resultDiv.style.display = 'block';
+}
+
+// 打开图片弹窗
+function openImageModal(title) {
+    modalImageTitle.textContent = title;
+    imageModal.classList.add('active');
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    initGame();
+    updateLoginStatus();
+    
+    setTimeout(() => {
+        showNotification('欢迎来到宁安小区智慧服务平台！点击导航栏可以浏览不同页面。');
+    }, 1000);
+});
+</script>
+</body>
+</html>
